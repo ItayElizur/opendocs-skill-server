@@ -40,3 +40,10 @@ npm run dev                                   # needs DATABASE_URL
 ## License
 
 MIT
+
+## The SKILL.md parser
+
+`src/skill/frontmatter.ts` is a port of the add-in's parser (`SkillCatalog.Parse` in OpenDocs), so a skill this
+server accepts is one the add-in loads. `test/fixtures/frontmatter/` is a copy of OpenDocs'
+`OfficeAi.Shared.Tests/Fixtures/skill-frontmatter/`, and both repos run it. To change a parsing rule, change the
+fixtures in OpenDocs first, then copy the folder here.
