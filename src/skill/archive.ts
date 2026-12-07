@@ -132,7 +132,8 @@ function checkPath(raw: string): string {
     path.includes('\0') ||
     path.startsWith('/') ||
     /^[a-zA-Z]:/.test(path) ||
-    segments.some((s) => s === '' || s === '.' || s === '..' || s.includes(':'))
+    // A trailing dot or space: Windows (where the add-in installs) drops it, so "SKILL.md." would overwrite SKILL.md.
+    segments.some((s) => s === '' || s === '.' || s === '..' || s.includes(':') || s.endsWith('.') || s.endsWith(' '))
   if (unsafe) throw bad('unsafe_path', `The zip has an entry with an unsafe path: ${JSON.stringify(raw)}.`)
   return path
 }
