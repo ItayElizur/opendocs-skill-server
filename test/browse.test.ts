@@ -128,6 +128,14 @@ describe('GET /api/v1/skills/:id and its archive', () => {
     expect(after.downloads).toBe(before.downloads + 1)
   })
 
+  it('does not count a HEAD request as a download', async () => {
+    const id = ids['weekly-report']!
+    const before = (await app.inject({ method: 'GET', url: `/api/v1/skills/${id}` })).json().downloads
+    const head = await app.inject({ method: 'HEAD', url: `/api/v1/skills/${id}/archive` })
+    expect(head.statusCode).toBe(404)
+    expect((await app.inject({ method: 'GET', url: `/api/v1/skills/${id}` })).json().downloads).toBe(before)
+  })
+
   it('answers 404 for an unknown or malformed id', async () => {
     for (const url of ['/api/v1/skills/zzzzzzzzzz', '/api/v1/skills/zzzzzzzzzz/archive', '/api/v1/skills/BAD', "/api/v1/skills/'%3B--"]) {
       const res = await app.inject({ method: 'GET', url })

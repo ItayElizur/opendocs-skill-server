@@ -108,7 +108,8 @@ export async function browseRoutes(app: FastifyInstance, { config, pool }: { con
     return { ...item(r), argumentHint: r.argument_hint ?? '', body: r.body, files: r.files, sha256: r.sha256 }
   })
 
-  app.get('/api/v1/skills/:id/archive', async (req, reply) => {
+  // No automatic HEAD route: it would run this handler and count a download for a link checker's HEAD.
+  app.get('/api/v1/skills/:id/archive', { exposeHeadRoute: false }, async (req, reply) => {
     const { id } = req.params as { id: string }
     if (!ID.test(id)) throw notFound()
     const { rows } = await pool.query<{ name: string; archive: Buffer; sha256: string }>(
