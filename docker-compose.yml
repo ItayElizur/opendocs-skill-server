@@ -1,0 +1,38 @@
+# The whole install: the server and its Postgres. Change POSTGRES_PASSWORD (in both places) before real use.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: skills
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: skills
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skills"]
+      interval: 5s
+      retries: 10
+
+  server:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://skills:change-me@db:5432/skills
+      # ADMIN_TOKEN: set a long random string to enable deleting skills
+    ports:
+      - "8080:8080"
+
+  # For running the tests on a developer machine: docker compose --profile test up -d test-db
+  test-db:
+    profiles: ["test"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: skills_test
+    ports:
+      - "55433:5432"
+
+volumes:
+  db-data:
