@@ -45,5 +45,11 @@ MIT
 
 `src/skill/frontmatter.ts` is a port of the add-in's parser (`SkillCatalog.Parse` in OpenDocs), so a skill this
 server accepts is one the add-in loads. `test/fixtures/frontmatter/` is a copy of OpenDocs'
-`OfficeAi.Shared.Tests/Fixtures/skill-frontmatter/`, and both repos run it. To change a parsing rule, change the
-fixtures in OpenDocs first, then copy the folder here.
+`OfficeAi.Shared.Tests/Fixtures/skill-frontmatter/`, and both repos run it. OpenDocs holds the real copy, because
+the add-in decides what loads. To change a parsing rule:
+
+1. change `SkillCatalog.Parse` and the fixtures in OpenDocs, and merge;
+2. here, `npm run sync-fixtures` (or `npm run sync-fixtures -- <OpenDocs branch>` before it is merged), then fix
+   `frontmatter.ts` until `npm test` passes.
+
+CI's `fixtures-in-sync` job runs the same sync and fails while this copy differs from OpenDocs `main`.
