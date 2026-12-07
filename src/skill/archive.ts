@@ -72,6 +72,8 @@ function inflateAll(buf: Buffer, maxTotalBytes: number): Promise<Map<string, Buf
       if (err || !zip) return reject(bad('bad_zip', 'The file is not a readable zip.'))
       if (zip.entryCount > MAX_ENTRIES) return reject(bad('too_many_files', `The zip has more than ${MAX_ENTRIES} entries.`))
       const files = new Map<string, Buffer>()
+      // Lowercased paths seen so far: Windows, where the add-in installs, treats a.md and A.md as one file.
+      const seen = new Set<string>()
       let total = 0
       const fail = (e: unknown) => {
         zip.close()
@@ -89,6 +91,8 @@ function inflateAll(buf: Buffer, maxTotalBytes: number): Promise<Map<string, Buf
           const path = checkPath(entry.fileName)
           if (((entry.externalFileAttributes >>> 16) & S_IFMT) === S_IFLNK) throw bad('symlink', `${path} is a link; a skill can only hold real files.`)
           if (path.endsWith('/') || skipped(path)) return zip.readEntry()
+          if (seen.has(path.toLowerCase())) throw bad('duplicate_path', `The zip holds ${path} twice (names that differ only in case are the same file on Windows).`)
+          seen.add(path.toLowerCase())
           if (entry.uncompressedSize > MAX_FILE_BYTES) throw tooBig(path)
           if (files.size >= MAX_FILES + 1) throw bad('too_many_files', `A skill can have at most ${MAX_FILES} files besides SKILL.md.`)
         } catch (e) {

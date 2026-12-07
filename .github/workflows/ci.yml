@@ -27,3 +27,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # test/fixtures/frontmatter is a copy of OpenDocs' parser fixtures; this fails when the two copies differ, so a
+  # parsing rule changed on one side can't leave the other side passing its stale copy.
+  fixtures-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: compare with OpenDocs main
+        run: |
+          mkdir -p /tmp/opendocs
+          curl -sfL https://codeload.github.com/ItayElizur/opendocs/tar.gz/main | tar -xz -C /tmp/opendocs --strip-components=1
+          diff -r /tmp/opendocs/OfficeAi.Shared.Tests/Fixtures/skill-frontmatter test/fixtures/frontmatter
