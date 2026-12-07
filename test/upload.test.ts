@@ -86,6 +86,8 @@ describe('POST /api/v1/skills', () => {
     ['a file over 256 KB', () => zipOf({ name: 'SKILL.md', data: skillMd('x') }, { name: 'big.md', data: Buffer.alloc(256 * 1024 + 1) }), 'file_too_large'],
     ['a zip bomb (declared small, inflates big)', () => zipOf({ name: 'SKILL.md', data: skillMd('x') }, { name: 'bomb.md', data: Buffer.alloc(5 * 1024 * 1024), declaredSize: 10 }), 'bad_zip'],
     ['201 files besides SKILL.md', () => zipOf({ name: 'SKILL.md', data: skillMd('x') }, ...Array.from({ length: 201 }, (_, i) => ({ name: `f${i}.md`, data: 'x' }))), 'too_many_files'],
+    ['two names that differ only in case', () => zipOf({ name: 'SKILL.md', data: skillMd('x') }, { name: 'refs/a.md', data: 'a' }, { name: 'refs/A.md', data: 'A' }), 'duplicate_path'],
+    ['the same path twice', () => zipOf({ name: 'SKILL.md', data: skillMd('x') }, { name: 'SKILL.md', data: skillMd('y') }), 'duplicate_path'],
     ['no SKILL.md', () => zipOf({ name: 'README.md', data: 'x' }), 'no_skill_md'],
     ['two top-level folders', () => zipOf({ name: 'a/SKILL.md', data: skillMd('a') }, { name: 'b/SKILL.md', data: skillMd('b') }), 'no_skill_md'],
     ['a bad frontmatter name', () => zipOf({ name: 'SKILL.md', data: skillMd('Bad_Name') }), 'bad_skill_md'],

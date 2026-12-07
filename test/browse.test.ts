@@ -102,7 +102,7 @@ describe('GET /api/v1/skills', () => {
   })
 
   it('refuses bad parameters', async () => {
-    for (const qs of ['?sort=random', '?limit=0', '?limit=51', '?offset=-1', '?offset=1.5', '?app=Access']) {
+    for (const qs of ['?sort=random', '?sort=toString', '?sort=constructor', '?sort=__proto__', '?limit=0', '?limit=51', '?offset=-1', '?offset=1.5', '?app=Access']) {
       expect((await list(qs)).status, qs).toBe(400)
     }
   })

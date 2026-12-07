@@ -59,7 +59,8 @@ export async function browseRoutes(app: FastifyInstance, { config, pool }: { con
   app.get('/api/v1/skills', async (req) => {
     const query = req.query as Record<string, unknown>
     const sort = one(query.sort) ?? 'downloads'
-    if (!(sort in SORTS)) throw new HttpError(400, 'bad_request', `sort must be one of ${Object.keys(SORTS).join(', ')}.`)
+    // hasOwn, not `in`: `in` also finds inherited names such as toString, which would put a function into ORDER BY.
+    if (!Object.hasOwn(SORTS, sort)) throw new HttpError(400, 'bad_request', `sort must be one of ${Object.keys(SORTS).join(', ')}.`)
     const limit = int(query.limit, 'limit', 20, 1, MAX_LIMIT)
     const offset = int(query.offset, 'offset', 0, 0, MAX_OFFSET)
 
