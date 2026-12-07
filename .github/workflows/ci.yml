@@ -27,3 +27,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # test/fixtures/frontmatter is a copy of OpenDocs' parser fixtures; this fails when the two copies differ, so a
+  # parsing rule changed on one side can't leave the other side passing its stale copy.
+  fixtures-in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The same download a developer runs to update the copy; any change it makes means the copy was stale.
+      - name: compare with OpenDocs main
+        run: |
+          npm run sync-fixtures
+          if [ -n "$(git status --porcelain test/fixtures/frontmatter)" ]; then
+            git status --short test/fixtures/frontmatter
+            echo '::error::test/fixtures/frontmatter differs from OpenDocs main. Run npm run sync-fixtures, then fix the parser until npm test passes.'
+            exit 1
+          fi
