@@ -1,17 +1,8 @@
 import Fastify, { type FastifyInstance } from 'fastify'
 import type pg from 'pg'
 import type { Config } from './config.js'
-
-/** A refusal the client caused or should see: becomes `{ error: code, message }` with this status. */
-export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-  ) {
-    super(message)
-  }
-}
+import { HttpError } from './errors.js'
+import { skillRoutes } from './routes/skills.js'
 
 export interface AppDeps {
   config: Config
@@ -24,6 +15,7 @@ export function buildApp({ config, pool }: AppDeps): FastifyInstance {
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.code, message: err.message })
     const { statusCode: status, message } = err as { statusCode?: number; message?: string }
+    if (status === 413) return reply.status(413).send({ error: 'too_large', message: `The upload is larger than ${config.maxUploadBytes / 1024 / 1024} MB.` })
     if (status && status >= 400 && status < 500) return reply.status(status).send({ error: 'bad_request', message: message ?? 'Bad request.' })
     req.log.error(err)
     return reply.status(500).send({ error: 'internal', message: 'Something went wrong on the server.' })
@@ -34,6 +26,7 @@ export function buildApp({ config, pool }: AppDeps): FastifyInstance {
     await pool.query('select 1')
     return { ok: true }
   })
+  app.register(skillRoutes, { config, pool })
 
   return app
 }
