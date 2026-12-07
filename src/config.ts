@@ -15,6 +15,8 @@ export interface Config {
   categories: Category[]
   maxUploadBytes: number
   uploadsPerHour: number
+  /** Behind a reverse proxy: take the client's IP from X-Forwarded-For, so the upload rate limit is per user. */
+  trustProxy: boolean
 }
 
 type Env = Record<string, string | undefined>
@@ -33,7 +35,15 @@ export function loadConfig(env: Env = process.env): Config {
     categories: loadCategories(env.CATEGORIES_FILE || './categories.json'),
     maxUploadBytes: positiveInt(env, 'MAX_UPLOAD_MB', 10) * 1024 * 1024,
     uploadsPerHour: positiveInt(env, 'UPLOADS_PER_HOUR', 20),
+    trustProxy: flag(env, 'TRUST_PROXY'),
   }
+}
+
+function flag(env: Env, key: string): boolean {
+  const raw = (env[key] ?? '').toLowerCase()
+  if (raw === '' || raw === 'false') return false
+  if (raw === 'true') return true
+  throw new Error(`${key} must be true or false, got '${env[key]}'`)
 }
 
 function positiveInt(env: Env, key: string, fallback: number): number {
