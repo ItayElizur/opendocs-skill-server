@@ -3,6 +3,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import type pg from 'pg'
 import type { Config } from './config.js'
 import { HttpError } from './errors.js'
+import { adminRoutes } from './routes/admin.js'
 import { browseRoutes } from './routes/browse.js'
 import { skillRoutes } from './routes/skills.js'
 
@@ -12,7 +13,7 @@ export interface AppDeps {
 }
 
 export function buildApp({ config, pool }: AppDeps): FastifyInstance {
-  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: config.maxUploadBytes })
+  const app = Fastify({ logger: process.env.NODE_ENV !== 'test', bodyLimit: config.maxUploadBytes, trustProxy: config.trustProxy })
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.code, message: err.message })
@@ -34,6 +35,7 @@ export function buildApp({ config, pool }: AppDeps): FastifyInstance {
   })
   app.register(skillRoutes, { config, pool })
   app.register(browseRoutes, { config, pool })
+  if (config.adminToken) app.register(adminRoutes, { adminToken: config.adminToken, pool })
 
   return app
 }

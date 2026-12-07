@@ -21,6 +21,7 @@ services:
     environment:
       DATABASE_URL: postgres://skills:change-me@db:5432/skills
       # ADMIN_TOKEN: set a long random string to enable deleting skills
+      # TRUST_PROXY: "true" when an HTTPS reverse proxy is in front (it must be, for the add-in)
     ports:
       - "8080:8080"
 
