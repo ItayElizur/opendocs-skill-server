@@ -1,7 +1,9 @@
+import cors from '@fastify/cors'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type pg from 'pg'
 import type { Config } from './config.js'
 import { HttpError } from './errors.js'
+import { browseRoutes } from './routes/browse.js'
 import { skillRoutes } from './routes/skills.js'
 
 export interface AppDeps {
@@ -22,11 +24,16 @@ export function buildApp({ config, pool }: AppDeps): FastifyInstance {
   })
   app.setNotFoundHandler((_req, reply) => reply.status(404).send({ error: 'not_found', message: 'No such route.' }))
 
+  // Only the add-in's pane may call from a browser. It must be able to read X-Skill-Sha256 to check a download before
+  // handing it to the host.
+  app.register(cors, { origin: config.corsOrigin, methods: ['GET', 'POST'], exposedHeaders: ['X-Skill-Sha256'] })
+
   app.get('/api/v1/healthz', async () => {
     await pool.query('select 1')
     return { ok: true }
   })
   app.register(skillRoutes, { config, pool })
+  app.register(browseRoutes, { config, pool })
 
   return app
 }
