@@ -1,0 +1,11 @@
+[
+  { "id": "writing", "en": "Writing", "he": "כתיבה" },
+  { "id": "reports", "en": "Reports", "he": "דוחות" },
+  { "id": "data", "en": "Data analysis", "he": "ניתוח נתונים" },
+  { "id": "email", "en": "Email", "he": "דוא\"ל" },
+  { "id": "meetings", "en": "Meetings", "he": "פגישות" },
+  { "id": "presentations", "en": "Presentations", "he": "מצגות" },
+  { "id": "legal", "en": "Legal", "he": "משפטי" },
+  { "id": "finance", "en": "Finance", "he": "כספים" },
+  { "id": "hr", "en": "HR", "he": "משאבי אנוש" }
+]
