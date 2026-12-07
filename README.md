@@ -25,8 +25,11 @@ You need Docker and an HTTPS reverse proxy (IIS, nginx, Caddy...): the add-in on
    docker compose up -d
    curl http://localhost:8080/api/v1/healthz        # {"ok":true}
    ```
-3. Put it behind your HTTPS proxy (for example `https://skills.contoso.local` → `http://<host>:8080`) and set
-   `TRUST_PROXY=true`, so the upload rate limit counts each user, not the proxy.
+3. Put it behind an HTTPS proxy **on the same machine** (for example `https://skills.contoso.local` →
+   `http://127.0.0.1:8080`) and set `TRUST_PROXY=true`, so the upload rate limit counts each user, not the proxy.
+   Compose publishes the port on `127.0.0.1` only. Keep it that way: if users could reach port 8080 directly, they
+   would skip TLS and, with `TRUST_PROXY` on, could fake their address to get around the rate limit. With the
+   proxy on another machine, open 8080 only to that machine in the firewall.
 4. Point the add-in at it in OpenDocs' `policy.json` (next to the add-ins, see OpenDocs'
    `docs/it-deployment.md`), then restart Office:
    ```json

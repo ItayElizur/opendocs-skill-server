@@ -22,8 +22,10 @@ services:
       DATABASE_URL: postgres://skills:change-me@db:5432/skills
       # ADMIN_TOKEN: set a long random string to enable deleting skills
       # TRUST_PROXY: "true" when an HTTPS reverse proxy is in front (it must be, for the add-in)
+    # Only this machine can reach the server, so every request comes through the HTTPS proxy running here. Opened
+    # wider, anyone could skip TLS and, with TRUST_PROXY on, fake X-Forwarded-For to dodge the upload rate limit.
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
   # For running the tests on a developer machine: docker compose --profile test up -d test-db
   test-db:
