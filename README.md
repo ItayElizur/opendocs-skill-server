@@ -44,7 +44,7 @@ You need Docker and an HTTPS reverse proxy (IIS, nginx, Caddy...): the add-in on
 | `DATABASE_URL` | (required) | Postgres connection string |
 | `PORT` | 8080 | |
 | `TRUST_PROXY` | false | `true` behind a reverse proxy |
-| `CORS_ORIGIN` | `https://appassets.local` | The add-in pane's origin; leave it |
+| `CORS_ORIGIN` | `http://appassets.local` | The add-in pane's origin; leave it |
 | `ADMIN_TOKEN` | unset | At least 16 characters. Without it, nothing can be deleted. |
 | `CATEGORIES_FILE` | `./categories.json` | The fixed category list (see below) |
 | `MAX_UPLOAD_MB` | 10 | Largest upload, and largest skill unpacked |

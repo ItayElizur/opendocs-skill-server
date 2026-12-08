@@ -7,7 +7,7 @@ import { loadCategories, loadConfig } from '../src/config.js'
 describe('loadConfig', () => {
   it('fills the defaults', () => {
     const c = loadConfig({ DATABASE_URL: 'postgres://x' })
-    expect(c).toMatchObject({ port: 8080, corsOrigin: 'https://appassets.local', adminToken: null, maxUploadBytes: 10 * 1024 * 1024, uploadsPerHour: 20 })
+    expect(c).toMatchObject({ port: 8080, corsOrigin: 'http://appassets.local', adminToken: null, maxUploadBytes: 10 * 1024 * 1024, uploadsPerHour: 20 })
     expect(c.categories.map((x) => x.id)).toContain('writing')
   })
 

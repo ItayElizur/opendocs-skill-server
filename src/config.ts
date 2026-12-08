@@ -30,7 +30,7 @@ export function loadConfig(env: Env = process.env): Config {
   return {
     databaseUrl,
     port: positiveInt(env, 'PORT', 8080),
-    corsOrigin: env.CORS_ORIGIN || 'https://appassets.local',
+    corsOrigin: env.CORS_ORIGIN || 'http://appassets.local',
     adminToken,
     categories: loadCategories(env.CATEGORIES_FILE || './categories.json'),
     maxUploadBytes: positiveInt(env, 'MAX_UPLOAD_MB', 10) * 1024 * 1024,
