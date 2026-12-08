@@ -151,13 +151,13 @@ describe('categories and CORS', () => {
   })
 
   it('allows only the pane origin and exposes X-Skill-Sha256', async () => {
-    const ok = await app.inject({ method: 'GET', url: '/api/v1/categories', headers: { origin: 'https://appassets.local' } })
-    expect(ok.headers['access-control-allow-origin']).toBe('https://appassets.local')
+    const ok = await app.inject({ method: 'GET', url: '/api/v1/categories', headers: { origin: 'http://appassets.local' } })
+    expect(ok.headers['access-control-allow-origin']).toBe('http://appassets.local')
     expect(ok.headers['access-control-expose-headers']).toBe('X-Skill-Sha256')
     // A fixed origin is always sent, never the caller's: a browser on any other site sees a mismatch and blocks it.
     const other = await app.inject({ method: 'GET', url: '/api/v1/categories', headers: { origin: 'https://evil.example' } })
-    expect(other.headers['access-control-allow-origin']).toBe('https://appassets.local')
-    const preflight = await app.inject({ method: 'OPTIONS', url: '/api/v1/skills', headers: { origin: 'https://appassets.local', 'access-control-request-method': 'POST' } })
+    expect(other.headers['access-control-allow-origin']).toBe('http://appassets.local')
+    const preflight = await app.inject({ method: 'OPTIONS', url: '/api/v1/skills', headers: { origin: 'http://appassets.local', 'access-control-request-method': 'POST' } })
     expect(preflight.statusCode).toBe(204)
     expect(preflight.headers['access-control-allow-methods']).toBe('GET, POST')
   })
