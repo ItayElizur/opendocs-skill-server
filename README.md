@@ -92,7 +92,7 @@ All under `/api/v1`. Errors are `{ "error": "<code>", "message": "..." }`.
 
 | | |
 |---|---|
-| `GET /skills?q=&name=&app=&category=&tag=&sort=downloads\|newest\|name&offset=&limit=` | Search. `app`, `category` and `tag` repeat. |
+| `GET /skills?q=&name=&app=&category=&tag=&sort=downloads\|newest\|name&offset=&limit=` | Search. `app`, `category` and `tag` repeat. Commas in `q` separate alternatives: `q=pivot, recap` finds either. |
 | `GET /skills/:id` | One skill, with its `SKILL.md` body and file list |
 | `GET /skills/:id/archive` | The zip, with `X-Skill-Sha256` |
 | `POST /skills` | Publish: multipart `archive`, `apps`, `categories`, `tags`, `uploader`. `409 name_taken` if the name exists. |
