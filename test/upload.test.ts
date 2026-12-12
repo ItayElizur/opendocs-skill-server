@@ -37,7 +37,7 @@ function names(zip: Buffer): Promise<string[]> {
 
 describe('POST /api/v1/skills', () => {
   it('stores a valid skill, normalized, and answers 201 with its id', async () => {
-    const res = await upload(zipOf({ name: 'SKILL.md', data: skillMd('weekly-report') }, { name: 'references/template.md', data: '# T' }), { apps: 'Word,Outlook', categories: 'reports', tags: 'Weekly, status, weekly', uploader: '  Dana (PMO) ' })
+    const res = await upload(zipOf({ name: 'SKILL.md', data: skillMd('weekly-report') }, { name: 'references/template.md', data: '# T' }), { apps: 'Word,Outlook', categories: 'reports', tags: 'Weekly, status, weekly, דוח שבועי', uploader: '  Dana (PMO) ' })
     expect(res.statusCode).toBe(201)
     const { id, name } = res.json()
     expect(name).toBe('weekly-report')
@@ -45,7 +45,7 @@ describe('POST /api/v1/skills', () => {
 
     const { rows } = await pool.query('select * from skills where id = $1', [id])
     const row = rows[0]
-    expect(row).toMatchObject({ name: 'weekly-report', description: 'Writes the weekly report.', apps: ['Word', 'Outlook'], categories: ['reports'], tags: ['weekly', 'status'], uploader: 'Dana (PMO)', body: '1. Read the document.', argument_hint: null })
+    expect(row).toMatchObject({ name: 'weekly-report', description: 'Writes the weekly report.', apps: ['Word', 'Outlook'], categories: ['reports'], tags: ['weekly', 'status', 'דוח-שבועי'], uploader: 'Dana (PMO)', body: '1. Read the document.', argument_hint: null })
     expect(row.files).toEqual([{ path: 'references/template.md', size: 3 }])
     expect(row.sha256).toBe(createHash('sha256').update(row.archive).digest('hex'))
     expect(await names(row.archive)).toEqual(['SKILL.md', 'references/template.md'])
@@ -113,6 +113,8 @@ describe('POST /api/v1/skills', () => {
       [{ apps: 'Word' }, 'bad_categories'],
       [{ apps: 'Word', categories: 'cooking' }, 'bad_categories'],
       [{ apps: 'Word', categories: 'reports', tags: 'ok,a' }, 'bad_tag'],
+      [{ apps: 'Word', categories: 'reports', tags: 'a_b' }, 'bad_tag'],
+      [{ apps: 'Word', categories: 'reports', tags: 'שלום!' }, 'bad_tag'],
       [{ apps: 'Word', categories: 'reports', tags: 'a1,b2,c3,d4,e5,f6,g7,h8,i9' }, 'too_many_tags'],
       [{ apps: 'Word', categories: 'reports', uploader: 'x'.repeat(65) }, 'bad_uploader'],
     ]

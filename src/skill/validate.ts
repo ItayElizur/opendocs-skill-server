@@ -5,7 +5,8 @@ export const APPS = ['Word', 'Excel', 'PowerPoint', 'Outlook'] as const
 export type App = (typeof APPS)[number]
 export const MAX_TAGS = 8
 export const MAX_UPLOADER = 64
-const TAG = /^[a-z0-9-]{2,32}$/
+// Letters of any script (Hebrew too), digits and hyphens; upper case is lowered before the check.
+const TAG = /^[\p{Ll}\p{Lo}\p{N}-]{2,32}$/u
 
 export interface UploadFields {
   apps: App[]
@@ -33,7 +34,7 @@ export function checkFields(raw: Record<string, string | undefined>, categories:
 
   const tags = [...new Set(list(raw.tags).map((t) => t.toLowerCase().replace(/^#/, '').replace(/\s+/g, '-')))]
   const badTag = tags.find((t) => !TAG.test(t))
-  if (badTag !== undefined) throw bad('bad_tag', `The tag '${badTag}' must be 2 to 32 lowercase letters, digits or hyphens.`)
+  if (badTag !== undefined) throw bad('bad_tag', `The tag '${badTag}' must be 2 to 32 letters, digits or hyphens.`)
   if (tags.length > MAX_TAGS) throw bad('too_many_tags', `A skill can have at most ${MAX_TAGS} tags.`)
 
   const uploader = (raw.uploader ?? '').trim()
