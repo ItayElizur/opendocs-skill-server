@@ -48,11 +48,20 @@ function int(v: unknown, key: string, fallback: number, min: number, max: number
 
 /**
  * The search text as a prefix tsquery: each word must start a word of the name, description or tags, so typing "rec"
- * already finds "recap". Only letters and digits reach the tsquery, so its syntax can't be injected.
+ * already finds "recap". Commas separate alternatives: "weekly report, recap" finds skills matching either side.
+ * Only letters and digits reach the tsquery, so its syntax can't be injected.
  */
 export function prefixQuery(q: string): string | null {
-  const words = q.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.slice(0, 8)
-  return words?.length ? words.map((w) => `${w}:*`).join(' & ') : null
+  const groups = searchGroups(q)
+    .map((g) => g.match(/[\p{L}\p{N}]+/gu)?.slice(0, 8).map((w) => `${w}:*`).join(' & '))
+    .filter((g): g is string => !!g)
+  if (!groups.length) return null
+  return groups.length === 1 ? groups[0]! : groups.map((g) => `(${g})`).join(' | ')
+}
+
+/** The comma-separated parts of a search, lower case, at most 8. */
+export function searchGroups(q: string): string[] {
+  return q.toLowerCase().split(',').map((g) => g.trim()).filter(Boolean).slice(0, 8)
 }
 
 export async function browseRoutes(app: FastifyInstance, { config, pool }: { config: Config; pool: pg.Pool }): Promise<void> {
@@ -71,8 +80,8 @@ export async function browseRoutes(app: FastifyInstance, { config, pool }: { con
     const q = one(query.q)?.trim()
     if (q) {
       const ts = prefixQuery(q)
-      const escaped = q.toLowerCase().replace(/[\\%_]/g, (c) => '\\' + c)
-      where.push(`(name like ${arg(escaped + '%')}${ts ? ` or skill_search_doc(name, description, tags) @@ to_tsquery('simple', ${arg(ts)})` : ''})`)
+      const prefixes = searchGroups(q).map((g) => g.replace(/[\\%_]/g, (c) => '\\' + c) + '%')
+      where.push(`(name like any(${arg(prefixes)}::text[])${ts ? ` or skill_search_doc(name, description, tags) @@ to_tsquery('simple', ${arg(ts)})` : ''})`)
     }
     const name = one(query.name)
     if (name) where.push(`name = ${arg(name)}`)

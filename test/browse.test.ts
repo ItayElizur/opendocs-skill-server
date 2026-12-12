@@ -79,6 +79,12 @@ describe('GET /api/v1/skills', () => {
     expect(await namesOf('?q=nothing-like-this')).toEqual([])
   })
 
+  it('treats commas as OR between searches', async () => {
+    expect(await namesOf('?q=' + encodeURIComponent('pivot, recap') + '&sort=name')).toEqual(['meeting-recap', 'pivot-summary'])
+    expect(await namesOf('?q=' + encodeURIComponent('weekly-rep, nothing-like-this'))).toEqual(['weekly-report'])
+    expect(await namesOf('?q=' + encodeURIComponent(' , '))).toEqual([])
+  })
+
   it('treats search punctuation as text, not syntax', async () => {
     for (const q of ["'", '&|!', '%', '_', '100%', 'a:*', '\\']) {
       const { status } = await list('?q=' + encodeURIComponent(q))
@@ -168,5 +174,7 @@ describe('prefixQuery', () => {
     expect(prefixQuery("Week'ly & | rep:*")).toBe('week:* & ly:* & rep:*')
     expect(prefixQuery('דוח שבועי')).toBe('דוח:* & שבועי:*')
     expect(prefixQuery('!!!')).toBeNull()
+    expect(prefixQuery('weekly report, recap')).toBe('(weekly:* & report:*) | (recap:*)')
+    expect(prefixQuery('!!, recap,')).toBe('recap:*')
   })
 })
